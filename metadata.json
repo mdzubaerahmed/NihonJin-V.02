@@ -1,0 +1,6 @@
+{
+  "name": "NihonJin",
+  "description": "JLPT N1-N5 Japanese learning app with bilingual English & Bangla lessons, quizzes, mock tests, kanji breakdown, dictionary, and progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
