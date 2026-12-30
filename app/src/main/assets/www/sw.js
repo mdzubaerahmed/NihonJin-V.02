@@ -1,5 +1,5 @@
 /* NihonJin phase-2 service worker — workstream I replacement template.
- * Drop-in replacement for packaging/sw.js: same vopn69c5472fb6 /
+ * Drop-in replacement for packaging/sw.js: same v21b285baae /
  * ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "data/index.json"] placeholders, so build_phase2.py stamps it unchanged.
  *
  * Changes vs packaging template (offline dictionary guarantee):
@@ -30,13 +30,13 @@
  * remain versioned per deploy and old ones are purged.
  */
 'use strict';
-var VERSION = 'vopn69c5472fb6';
+var VERSION = 'v21b285baae';
 var SHELL_CACHE = 'nj-shell-' + VERSION;
 var RUNTIME_CACHE = 'nj-runtime-' + VERSION;
 var DICT_CACHE = 'nj-dict-v1';
 var KEEP_CACHES = [SHELL_CACHE, RUNTIME_CACHE, DICT_CACHE,
   'transformers-cache', 'nihonjin-offline-mt-v1'];
-var PRECACHE = ["./?v=vopn69c5472fb6", "index.html?v=vopn69c5472fb6", "manifest.webmanifest", "assets/app.css?v=vopn69c5472fb6", "assets/loader.js?v=vopn69c5472fb6", "assets/app.js?v=vopn69c5472fb6", "data/index.json?v=vopn69c5472fb6"];
+var PRECACHE = ["./?v=v21b285baae", "index.html?v=v21b285baae", "manifest.webmanifest", "assets/app.css?v=v21b285baae", "assets/loader.js?v=v21b285baae", "assets/app.js?v=v21b285baae", "data/index.json?v=v21b285baae"];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -154,6 +154,7 @@ function njB64Response(req, url) {
       var bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       var mime = /\.opus$/.test(url.pathname) ? 'audio/ogg'
+        : /\.webp$/.test(url.pathname) ? 'image/webp'
         : /\.png$/.test(url.pathname) ? 'image/png'
         : /\.mp4$/.test(url.pathname) ? 'video/mp4' : 'image/jpeg';
       var out = new Response(bytes, { headers: { 'Content-Type': mime } });
@@ -167,7 +168,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (!/\.(opus|png|jpg|jpeg|mp4)$/.test(url.pathname)) return;
+  if (!/\.(opus|png|jpg|jpeg|mp4|webp)$/.test(url.pathname)) return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;

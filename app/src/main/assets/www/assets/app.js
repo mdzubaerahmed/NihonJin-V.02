@@ -11683,6 +11683,14 @@ bnSubmit();
    Online: wider access via Jotoba API (free, no key, CORS-enabled,
    JMdict/EDRDG data) in a separate labelled section; Jisho.org API has
    no CORS headers so it is offered as an external search link fallback.
+   BN meaning per online result via Google Translate's unofficial
+   translate_a/single endpoint (client=gtx, sl=ja, tl=bn; verified
+   2026-12-31: HTTP 200 + Access-Control-Allow-Origin: * for a browser
+   Origin). Unofficial/revocable and rate-limitable, so: ONE batched
+   request per search (terms joined by newline, max 5), in-memory cache,
+   6s timeout, 5-min circuit-breaker after any failure, and silent
+   fallback to the Jotoba EN glosses alone. Labelled 'Google Translate'
+   so machine translation is never passed off as dictionary data.
    Offline: app words only + note. No developer API key anywhere. */
 (function(){
 'use strict';
@@ -11724,24 +11732,78 @@ function jishoLink(q){
     +'" target="_blank" rel="noopener">'+(en()?'Search on Jisho.org ↗':'Jisho.org-এ খুঁজুন ↗')+'</a>';
 }
 var _seq=0,_deb=null,_lastQ='';
+/* --- Google Translate BN meaning (unofficial endpoint; see header) --- */
+var _gtCache={},_gtFailAt=0;
+function parseGt(d,expected){
+  if(!d||!Array.isArray(d[0]))return null;
+  var txt='';
+  d[0].forEach(function(seg){if(seg&&typeof seg[0]==='string')txt+=seg[0];});
+  var lines=txt.split('\n').map(function(x){return x.trim();});
+  /* Batched terms must come back one line each; any mismatch (merged /
+     split lines) is discarded rather than risk a wrong meaning. */
+  return lines.length===expected?lines:null;
+}
+function fetchGtBn(terms){
+  var want=[],out={};
+  (terms||[]).forEach(function(t){
+    t=String(t||'').trim();
+    if(t&&t.length<=40&&want.indexOf(t)<0&&want.length<5)want.push(t);
+  });
+  want.forEach(function(t){if(_gtCache[t])out[t]=_gtCache[t];});
+  var missing=want.filter(function(t){return !_gtCache[t];});
+  if(!missing.length||Date.now()-_gtFailAt<300000)return Promise.resolve(out);
+  var ac=(typeof AbortController!=='undefined')?new AbortController():null;
+  var to=ac?setTimeout(function(){ac.abort();},6000):null;
+  var url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=bn&dt=t&q='
+    +encodeURIComponent(missing.join('\n'));
+  return fetch(url,{signal:ac?ac.signal:undefined,credentials:'omit',referrerPolicy:'no-referrer'})
+  .then(function(r){if(to)clearTimeout(to);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(function(d){
+    var lines=parseGt(d,missing.length);
+    if(!lines)throw new Error('unexpected response');
+    if(Object.keys(_gtCache).length>300)_gtCache={};
+    missing.forEach(function(t,i){
+      if(lines[i]&&lines[i]!==t){_gtCache[t]=lines[i];out[t]=lines[i];}
+    });
+    return out;
+  }).catch(function(){if(to)clearTimeout(to);_gtFailAt=Date.now();return out;});
+}
+function fillGtBn(box,seq,terms){
+  if(!terms.length)return;
+  fetchGtBn(terms).then(function(map){
+    if(seq!==_seq||topName()!=='dict')return;
+    box.querySelectorAll('.nj-dict-gt-bn').forEach(function(el){
+      var bn=map[el.getAttribute('data-gt')];
+      if(!bn)return;
+      el.innerHTML=en()
+        ?'<span class="sub">BN (Google Translate): '+escX(bn)+'</span>'
+        :'বাংলা অর্থ (Google Translate): <b>'+escX(bn)+'</b>';
+    });
+  });
+}
 function renderOnline(q){
   var box=onlineBox(); if(!box)return;
-  if(!q||q.length<2||q.length>24||/[。、]/.test(q)){box.innerHTML='';_lastQ='';return;}
+  if(!q||q.length>24||/[。、]/.test(q)||(q.length<2&&!/[\u3040-\u30ff\u3400-\u9fff]/.test(q))){box.innerHTML='';_lastQ='';_seq++;return;}
+  _lastQ=q;
   if(!navigator.onLine){
+    _seq++; /* invalidate any in-flight fetch; 'online' listener refetches _lastQ */
     box.innerHTML='<div class="sub nj-dict-online-note">📴 '
       +(en()?'Offline: showing app words only (all levels N5–N1). Connect to the internet for wider online dictionary results.'
             :'অফলাইন: শুধু অ্যাপের শব্দ দেখানো হচ্ছে (সব লেভেল N5–N1)। আরো বিস্তৃত অনলাইন ফলাফলের জন্য ইন্টারনেটে যুক্ত হোন।')
       +'</div>';
     return;
   }
-  var seq=++_seq; _lastQ=q;
+  var seq=++_seq;
   box.innerHTML='<div class="sub nj-dict-online-note">🌐 '
     +(en()?'Searching online dictionary…':'অনলাইন অভিধানে খোঁজা হচ্ছে…')+'</div>';
+  var _ac=(typeof AbortController!=='undefined')?new AbortController():null;
+  var _to=_ac?setTimeout(function(){_ac.abort();},12000):null;
   fetch('https://jotoba.de/api/search/words',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({query:q,language:'English',no_english:false})
-  }).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    body:JSON.stringify({query:q,language:'English',no_english:false}),
+    signal:_ac?_ac.signal:undefined
+  }).then(function(r){if(_to)clearTimeout(_to);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
   .then(function(d){
     if(seq!==_seq||topName()!=='dict')return;
     var words=(d&&d.words)||[];
@@ -11750,22 +11812,30 @@ function renderOnline(q){
       +(en()?'source: Jotoba (JMdict / EDRDG)':'সূত্র: Jotoba (JMdict / EDRDG)')
       +' · '+jishoLink(q)+'</div>';
     if(!words.length){
+      var gtQ=/[\u3040-\u30ff\u3400-\u9fff]/.test(q)?q:'';
       box.innerHTML=head+'<div class="sub">'
-        +(en()?'No online result for this word.':'এই শব্দের অনলাইন ফলাফল পাওয়া যায়নি।')+'</div>';
+        +(en()?'No online result for this word.':'এই শব্দের অনলাইন ফলাফল পাওয়া যায়নি।')+'</div>'
+        +(gtQ?'<div class="nj-dict-gt-bn" data-gt="'+escX(gtQ)+'"></div>':'');
+      if(gtQ)fillGtBn(box,seq,[gtQ]);
       return;
     }
+    var _gtTerms=[];
     box.innerHTML=head+words.slice(0,5).map(function(w){
       var rd=w.reading||{}, jp=rd.kanji||rd.kana||'', kana=rd.kana||'';
       var glosses=[];
       (w.senses||[]).slice(0,3).forEach(function(s){
         (s.glosses||[]).slice(0,3).forEach(function(g){if(glosses.indexOf(g)<0)glosses.push(g);});
       });
+      if(jp)_gtTerms.push(jp);
       return '<div class="item nj-dict-online-item"><div class="big">'+escX(jp)
         +' <span class="lv nj-dict-lvtag">'+(en()?'online':'অনলাইন')+'</span></div>'
         +'<div class="sub">'+escX(kana)+(kana?' · '+escX(kanaToRomaji(kana)):'')+'</div>'
-        +'<div>'+escX(glosses.join(', '))+'</div></div>';
+        +'<div>'+escX(glosses.join(', '))+'</div>'
+        +(jp?'<div class="nj-dict-gt-bn" data-gt="'+escX(jp)+'"></div>':'')+'</div>';
     }).join('');
+    fillGtBn(box,seq,_gtTerms);
   }).catch(function(){
+    if(_to)clearTimeout(_to);
     if(seq!==_seq||topName()!=='dict')return;
     box.innerHTML='<div class="sub nj-dict-online-note">🌐 '
       +(en()?'Online dictionary could not be reached. App results above still work. '
@@ -11813,7 +11883,7 @@ document.addEventListener('input',function(e){
 window.addEventListener('online',function(){if(topName()==='dict'&&_lastQ)renderOnline(_lastQ);});
 window.addEventListener('offline',function(){if(topName()==='dict'&&_lastQ)renderOnline(_lastQ);});
 schedule();
-window.NJDictAll={decorate:decorateDict,online:renderOnline,romaji:kanaToRomaji};
+window.NJDictAll={decorate:decorateDict,online:renderOnline,romaji:kanaToRomaji,gtBn:fetchGtBn,parseGt:parseGt};
 })();
 
 /* ===== Premium opening + Fuji watermark (welcome / name / home only) ===== */
