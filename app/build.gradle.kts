@@ -26,6 +26,12 @@ if (!njDebugKeystore.exists()) {
     }
 }
 
+// Decode base64 launcher icons committed to the repo (connector is UTF-8 only).
+rootProject.file("app/src/main/res").walkTopDown().filter { it.name.endsWith(".png.b64") }.forEach { f ->
+    val out = java.io.File(f.path.removeSuffix(".b64"))
+    if (!out.exists()) out.writeBytes(java.util.Base64.getDecoder().decode(f.readText().trim()))
+}
+
 android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }

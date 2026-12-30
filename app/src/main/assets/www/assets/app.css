@@ -128,3 +128,4 @@ img,video,table{max-width:100%}
   box-shadow:0 7px 0 #d98bb0,0 14px 22px rgba(190,90,130,.25),inset 0 2px 0 #fff!important}
 :root[data-theme="light"] .grid3 .tile3d:nth-child(3n+2){background:linear-gradient(160deg,#fff,#e6f7f4 55%,#cdeee8)!important;border-color:#9fd8cd!important;box-shadow:0 7px 0 #6db3a5,0 14px 22px rgba(40,130,115,.22),inset 0 2px 0 #fff!important}
 :root[data-theme="light"] .grid3 .tile3d:nth-child(3n){background:linear-gradient(160deg,#fff,#fff6e0 55%,#ffe9b8)!important;border-color:#ecd28a!important;box-shadow:0 7px 0 #c9a94e,0 14px 22px rgba(170,130,30,.22),inset 0 2px 0 #fff!important}
+.nj-comp-ico{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:4px;border-radius:9px;background:linear-gradient(160deg,#fff7e8,#ffe3ef);border:1px solid #f2b8d0;box-shadow:0 3px 0 #d98bb0;font-size:15px;vertical-align:-7px}
