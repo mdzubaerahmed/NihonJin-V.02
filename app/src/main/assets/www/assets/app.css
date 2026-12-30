@@ -106,3 +106,25 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","
 .lesson,.nj2-msg,.njux-msg{overflow-wrap:break-word}
 img,video,table{max-width:100%}
 @media (max-width:420px){.tile3d{font-size:14px;padding:16px 4px}.ico{font-size:30px}.hero .hello{font-size:21px}}
+
+/* Mockup fidelity: chunky 3D gradient buttons/cards with raised bottom edge */
+.tile3d,.btn3d,.opt3d,.card3d,.unit3d,.lvlcard{
+  background:linear-gradient(160deg,#3b3680 0%,#2a2766 55%,#1f1d4e 100%)!important;
+  border:2px solid #5650a8!important;color:#fff!important;
+  box-shadow:0 7px 0 #14123a,0 14px 22px rgba(10,8,40,.45),inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.25)!important;
+  transition:transform .12s ease,box-shadow .12s ease!important}
+.tile3d:active,.btn3d:active,.opt3d:active,.card3d:active,.unit3d:active{
+  transform:translateY(5px)!important;
+  box-shadow:0 2px 0 #14123a,0 6px 12px rgba(10,8,40,.4),inset 0 2px 0 rgba(255,255,255,.2)!important}
+.grid3 .tile3d:nth-child(3n+1){background:linear-gradient(160deg,#4a44a3,#2c2980 60%,#211e5c)!important}
+.grid3 .tile3d:nth-child(3n+2){background:linear-gradient(160deg,#8e4a86,#5c2f74 60%,#3d2058)!important;border-color:#a86aa0!important;box-shadow:0 7px 0 #2a1538,0 14px 22px rgba(40,10,50,.45),inset 0 2px 0 rgba(255,255,255,.28)!important}
+.grid3 .tile3d:nth-child(3n){background:linear-gradient(160deg,#1f8a80,#14665e 60%,#0d4a44)!important;border-color:#3aa79b!important;box-shadow:0 7px 0 #07332f,0 14px 22px rgba(5,40,36,.45),inset 0 2px 0 rgba(255,255,255,.28)!important}
+.btn3d{background:linear-gradient(180deg,#f28bb4,#e85d92 55%,#d6457c)!important;border-color:#ffb3cd!important;box-shadow:0 7px 0 #9c2b52,0 14px 22px rgba(90,15,45,.4),inset 0 2px 0 rgba(255,255,255,.4)!important}
+.opt3d{background:linear-gradient(160deg,#37336f,#26235c 60%,#1b1947)!important}
+.opt3d.right{background:linear-gradient(180deg,#35c48d,#1d9e6c)!important;border-color:#7fe3bb!important;box-shadow:0 7px 0 #0f6b47,0 14px 22px rgba(10,70,45,.4)!important}
+.opt3d.bad{background:linear-gradient(180deg,#f0607a,#d63a55)!important;border-color:#ffb3c0!important;box-shadow:0 7px 0 #8e1f33,0 14px 22px rgba(90,15,35,.4)!important}
+:root[data-theme="light"] .tile3d,:root[data-theme="light"] .opt3d,:root[data-theme="light"] .card3d,:root[data-theme="light"] .lvlcard{
+  background:linear-gradient(160deg,#ffffff,#ffeef5 55%,#ffe0ec)!important;color:#2a2766!important;border-color:#f2b8d0!important;
+  box-shadow:0 7px 0 #d98bb0,0 14px 22px rgba(190,90,130,.25),inset 0 2px 0 #fff!important}
+:root[data-theme="light"] .grid3 .tile3d:nth-child(3n+2){background:linear-gradient(160deg,#fff,#e6f7f4 55%,#cdeee8)!important;border-color:#9fd8cd!important;box-shadow:0 7px 0 #6db3a5,0 14px 22px rgba(40,130,115,.22),inset 0 2px 0 #fff!important}
+:root[data-theme="light"] .grid3 .tile3d:nth-child(3n){background:linear-gradient(160deg,#fff,#fff6e0 55%,#ffe9b8)!important;border-color:#ecd28a!important;box-shadow:0 7px 0 #c9a94e,0 14px 22px rgba(170,130,30,.22),inset 0 2px 0 #fff!important}
