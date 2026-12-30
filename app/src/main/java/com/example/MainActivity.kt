@@ -1,6 +1,8 @@
 package com.example
 
 import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
 import android.webkit.WebChromeClient
@@ -22,6 +24,29 @@ import java.io.InputStream
  */
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
+    private var pendingAuthJs: String? = null
+
+    // Google sign-in fix: OAuth is blocked inside WebView and nihonjin.local
+    // is not an authorized Firebase domain. Sign-in happens in external
+    // Chrome on mdzubaerahmed.github.io/auth.html; the Google ID token
+    // returns via nihonjin://auth deep link and is injected into the page.
+    private fun handleAuthIntent(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme == "nihonjin" && data.host == "auth") {
+            val token = data.getQueryParameter("idToken") ?: return
+            val state = data.getQueryParameter("state") ?: ""
+            val js = "window.__njAuthToken && window.__njAuthToken(" +
+                org.json.JSONObject.quote(token) + "," + org.json.JSONObject.quote(state) + ")"
+            pendingAuthJs = js
+            if (::webView.isInitialized) webView.evaluateJavascript(js, null)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAuthIntent(intent)
+    }
 
     private fun mimeFor(path: String): String = when {
         path.endsWith(".html") -> "text/html"
@@ -72,6 +97,22 @@ class MainActivity : ComponentActivity() {
         }
         webView.webChromeClient = WebChromeClient()
         webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url
+                if (url.scheme == "nihonjin" && url.host == "auth-start") {
+                    val state = url.getQueryParameter("state") ?: ""
+                    val authUrl = "https://mdzubaerahmed.github.io/NihonJin/auth.html?state=" +
+                        Uri.encode(state)
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(authUrl)))
+                    return true
+                }
+                return false
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                pendingAuthJs?.let { view.evaluateJavascript(it, null) }
+            }
+
             override fun shouldInterceptRequest(
                 view: WebView,
                 request: WebResourceRequest
@@ -86,6 +127,7 @@ class MainActivity : ComponentActivity() {
         }
         setContentView(webView)
         webView.loadUrl("https://nihonjin.local/index.html")
+        handleAuthIntent(intent)
     }
 
     @Deprecated("Deprecated in Java")

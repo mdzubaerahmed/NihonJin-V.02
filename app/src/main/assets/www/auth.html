@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NihonJin — Google Sign-in</title>
+<style>body{font-family:sans-serif;background:#0b0b12;color:#fff;text-align:center;padding:40px 20px}button{background:linear-gradient(135deg,#ff5c8a,#ff9ec4);border:0;color:#fff;font-size:18px;padding:14px 28px;border-radius:999px}#msg{opacity:.85;margin-top:18px;line-height:1.6}</style>
+</head><body><h2>NihonJin 🌸</h2><p>Google দিয়ে সাইন ইন / Sign in with Google</p>
+<button id="go">Continue with Google</button><div id="msg"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:'AIzaSyAvRVymY2tr96tQxu4QQGPPHmZWUdXVs0w',authDomain:'nihonjin-b02fc.firebaseapp.com',projectId:'nihonjin-b02fc',storageBucket:'nihonjin-b02fc.firebasestorage.app',messagingSenderId:'1046517279135',appId:'1:1046517279135:web:e2cdff7c827faf6c8735aa'});
+var state=new URLSearchParams(location.search).get('state')||'';
+var msg=document.getElementById('msg');
+function done(cred){
+  if(cred&&cred.idToken){msg.textContent='সাইন-ইন হয়েছে, অ্যাপে ফিরে যাচ্ছি… / Signed in, returning to app…';
+    location.href='nihonjin://auth?idToken='+encodeURIComponent(cred.idToken)+'&state='+encodeURIComponent(state);}
+  else msg.textContent='টোকেন পাওয়া যায়নি, আবার চেষ্টা করুন। / No token received, please retry.';
+}
+firebase.auth().getRedirectResult().then(function(r){if(r&&r.credential)done(r.credential);}).catch(function(e){msg.textContent=e.message;});
+document.getElementById('go').onclick=function(){
+  var p=new firebase.auth.GoogleAuthProvider();
+  firebase.auth().signInWithPopup(p).then(function(r){done(r.credential);})
+  .catch(function(e){ if(/popup|cancelled|blocked/i.test(e.code||'')) firebase.auth().signInWithRedirect(p);
+    else msg.textContent=e.message; });
+};
+</script></body></html>

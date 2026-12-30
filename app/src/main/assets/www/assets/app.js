@@ -11997,3 +11997,41 @@ new MutationObserver(function(){
     document.getElementById('nj-vocabcat-open').onclick=function(){ go('vocabcat',{}); };
   };
 })();
+
+/* ===== Android WebView Google sign-in fix (v2.2) =====
+   Cause: app runs on https://nihonjin.local (unauthorized Firebase domain)
+   and Google blocks OAuth inside WebViews -> "requested action is invalid".
+   Fix: sign in in external Chrome on authorized github.io domain (auth.html),
+   return Google ID token via nihonjin:// deep link, signInWithCredential here.
+   Web version unchanged (popup flow). Offline app unchanged. */
+(function(){
+  var host=location.hostname;
+  var isAndroid=(host==='nihonjin.local'||host==='appassets.androidplatform.net');
+  function loadFb(){
+    return new Promise(function(res,rej){
+      function ls(src){return new Promise(function(r,j){var e=document.createElement('script');e.src=src;e.onload=r;e.onerror=j;document.head.appendChild(e);});}
+      var base='https://www.gstatic.com/firebasejs/10.12.2/';
+      var p=window.firebase&&window.firebase.auth?Promise.resolve():ls(base+'firebase-app-compat.js').then(function(){return ls(base+'firebase-auth-compat.js');});
+      p.then(function(){var cfg=(window.NJ_CONFIG||{}).firebase;if(!window.firebase.apps.length)window.firebase.initializeApp(cfg);res(window.firebase.auth());}).catch(rej);
+    });
+  }
+  window.__njAuthToken=function(idToken,state){
+    try{var saved=localStorage.getItem('nj_auth_state');if(saved&&state&&saved!==state)return;}catch(e){}
+    loadFb().then(function(auth){
+      var cred=window.firebase.auth.GoogleAuthProvider.credential(idToken);
+      return auth.signInWithCredential(cred);
+    }).then(function(){try{localStorage.removeItem('nj_auth_state');}catch(e){} location.reload();})
+    .catch(function(err){alert('Sign-in failed / সাইন-ইন ব্যর্থ: '+(err&&err.message||err));});
+  };
+  if(!isAndroid)return;
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('button');if(!b)return;
+    var t=(b.textContent||'');
+    var isSignIn=(b.id==='njf-signin'||b.id==='nj2-signin'||/sign in with google|continue with google|google দিয়ে সাইন|google দিয়ে প্রবেশ/i.test(t));
+    if(!isSignIn)return;
+    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+    var state=Math.random().toString(36).slice(2)+Date.now().toString(36);
+    try{localStorage.setItem('nj_auth_state',state);}catch(e){}
+    location.href='nihonjin://auth-start?state='+encodeURIComponent(state);
+  },true);
+})();
