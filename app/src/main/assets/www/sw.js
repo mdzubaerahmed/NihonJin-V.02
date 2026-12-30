@@ -1,5 +1,5 @@
 /* NihonJin phase-2 service worker — workstream I replacement template.
- * Drop-in replacement for packaging/sw.js: same vauthfix22 /
+ * Drop-in replacement for packaging/sw.js: same vowneruid22 /
  * ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "data/index.json"] placeholders, so build_phase2.py stamps it unchanged.
  *
  * Changes vs packaging template (offline dictionary guarantee):
@@ -30,13 +30,13 @@
  * remain versioned per deploy and old ones are purged.
  */
 'use strict';
-var VERSION = 'vauthfix22';
+var VERSION = 'vowneruid22';
 var SHELL_CACHE = 'nj-shell-' + VERSION;
 var RUNTIME_CACHE = 'nj-runtime-' + VERSION;
 var DICT_CACHE = 'nj-dict-v1';
 var KEEP_CACHES = [SHELL_CACHE, RUNTIME_CACHE, DICT_CACHE,
   'transformers-cache', 'nihonjin-offline-mt-v1'];
-var PRECACHE = ["./?v=vauthfix22", "index.html?v=vauthfix22", "manifest.webmanifest", "assets/app.css?v=vauthfix22", "assets/loader.js?v=vauthfix22", "assets/app.js?v=vauthfix22", "data/index.json?v=vauthfix22"];
+var PRECACHE = ["./?v=vowneruid22", "index.html?v=vowneruid22", "manifest.webmanifest", "assets/app.css?v=vowneruid22", "assets/loader.js?v=vowneruid22", "assets/app.js?v=vowneruid22", "data/index.json?v=vowneruid22"];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
