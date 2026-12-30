@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         webView = WebView(this)
+        webView.setBackgroundColor(android.graphics.Color.rgb(241, 241, 241))
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true

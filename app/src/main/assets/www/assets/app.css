@@ -878,3 +878,18 @@ body.nj-on-home #bgimg{opacity:.06!important}
 @media (prefers-reduced-motion:reduce){#nj-fuji-home{transition:none}}
 
 #introWrap .nj-welcome-bubble:after{border-top-color:rgba(255,158,196,.55)}
+
+/* ===== intro flicker fix (vint24): video stage seamless with frame colour ===== */
+#introBoot{position:fixed;inset:0;z-index:899;background:#f1f1f1;margin:0}
+#introBoot img{width:100%;height:100dvh;object-fit:contain;display:block}
+#introWrap{transition:background-color .45s ease}
+#introWrap::before,#introWrap::after{transition:opacity .45s ease}
+#introWrap.nj-intro-video{background:#f1f1f1!important;padding:0!important}
+#introWrap.nj-intro-video::before,#introWrap.nj-intro-video::after{opacity:0!important}
+#introVid,#introPoster{background:#f1f1f1!important;width:100vw;height:100dvh;object-fit:contain;display:block}
+#introVid{opacity:0;transition:opacity .3s ease}
+#introVid.nj-vid-ready{opacity:1}
+#introVid.nj-vid-fadeout{opacity:0}
+#introWrap.nj-intro-video .intro-skip{background:rgba(255,255,255,.72)!important;color:#141419!important;border-color:rgba(20,20,25,.18)!important;box-shadow:0 4px 14px rgba(0,0,0,.10)}
+@media (prefers-reduced-motion:reduce){#introWrap,#introVid{transition:none}}
+#introWrap>.intro-skip{position:fixed!important;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:902}

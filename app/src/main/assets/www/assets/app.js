@@ -6929,6 +6929,9 @@ function introFlow() {
   const en = (typeof LANG !== 'undefined' && LANG === 'en');
   const wrap = document.createElement('div');
   wrap.id = 'introWrap';
+  wrap.classList.add('nj-intro-video');
+  const boot = document.getElementById('introBoot');
+  const dropBoot = () => { if (boot) boot.remove(); };
   wrap.setAttribute('role', 'dialog');
   wrap.setAttribute('aria-label', en ? 'Welcome to NihonJin' : 'NihonJin-এ স্বাগতম');
   document.body.appendChild(wrap);
@@ -6942,7 +6945,15 @@ function introFlow() {
     const v = document.getElementById('introVid');
     if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
   };
-  const toWelcome = () => { if (done) return; done = true; cleanup(); stageWelcome(); };
+  const toWelcome = () => {
+    if (done) return; done = true;
+    const v0 = document.getElementById('introVid');
+    cleanup(); dropBoot();
+    wrap.classList.remove('nj-intro-video');
+    try { var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', '#000000'); } catch (e) {}
+    if (v0) { v0.classList.add('nj-vid-fadeout'); setTimeout(stageWelcome, 280); }
+    else stageWelcome();
+  };
   const onKey = (e) => {
     if (!done && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault(); toWelcome();
@@ -6961,7 +6972,7 @@ function introFlow() {
       '<img id="introPoster" alt="NihonJin" src="' + NJ_ASSETS.introPoster + '"' +
       ' onerror="this.onerror=null;this.src=\'' + NJ_ASSETS.introPosterFallback + '\'">' +
       skipBtn(en);
-    bindSkip(); later(toWelcome, 900); later(toWelcome, 4000); // belt & braces
+    bindSkip(); dropBoot(); later(toWelcome, 900); later(toWelcome, 4000); // belt & braces
     return;
   }
 
@@ -6972,6 +6983,9 @@ function introFlow() {
   bindSkip();
 
   const v = document.getElementById('introVid');
+  const vidReady = () => { v.classList.add('nj-vid-ready'); dropBoot(); };
+  v.addEventListener('loadeddata', vidReady);
+  v.addEventListener('canplay', vidReady);
   v.addEventListener('click', toWelcome);
   v.addEventListener('ended', toWelcome);
   v.addEventListener('error', () => later(toWelcome, 400), true);

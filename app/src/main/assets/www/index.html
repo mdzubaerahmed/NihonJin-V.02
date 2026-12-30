@@ -2,7 +2,7 @@
 <html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NihonJin — JLPT N1–N5</title>
-<meta name="theme-color" content="#0d1440">
+<meta name="theme-color" content="#f1f1f1">
 <meta name="description" content="NihonJin — বাংলা ও ইংরেজি ব্যাখ্যায় JLPT N5–N1 জাপানি শেখার সম্পূর্ণ অ্যাপ: 209 লেসন, 10,140 শব্দ, 2,383 কাঞ্জি গল্প, 25 মক টেস্ট। ফ্রি, অফলাইনেও চলে।">
 <meta property="og:title" content="NihonJin — JLPT N5–N1 জাপানি শেখার অ্যাপ">
 <meta property="og:description" content="বই ছাড়াই জাপানি শেখা: 209 লেসন, প্রতি লেসনে কুইজ, গল্পে কাঞ্জি, মক টেস্ট, AI সহায়তা। বাংলা/English, Day/Night।">
@@ -13,12 +13,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="assets/app.css?v=vfix223">
-<script>window.NJ_VERSION="vfix223";</script>
-<script defer src="assets/loader.js?v=vfix223"></script>
-<script defer src="assets/app.js?v=vfix223"></script>
+<link rel="preload" as="image" href="img/intro-poster.webp" fetchpriority="high">
+<link rel="preload" as="video" href="intro.mp4" type="video/mp4">
+<style>html,body{background:#f1f1f1}#introBoot{position:fixed;inset:0;z-index:899;background:#f1f1f1;margin:0}#introBoot img{width:100%;height:100dvh;object-fit:contain;display:block}</style>
+<link rel="stylesheet" href="assets/app.css?v=vint24">
+<script>window.NJ_VERSION="vint24";</script>
+<script defer src="assets/loader.js?v=vint24"></script>
+<script defer src="assets/app.js?v=vint24"></script>
 </head>
 <body>
+<div id="introBoot" aria-hidden="true"><img src="img/intro-poster.webp" alt=""></div>
+<script>setTimeout(function(){var b=document.getElementById("introBoot");if(b&&!document.getElementById("introWrap"))b.remove();},12000);</script>
 <div id="bgimg"></div><div id="ovl"></div><div id="petals"></div>
 <header class="top"><button id="thm" class="nj-hbtn" title="Day / Night" aria-label="Day / Night"></button></header>
 <div id="app"><div id="view"></div></div>
@@ -29,7 +34,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   var njReloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){if(!njReloaded){njReloaded=true;location.reload();}});
   addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=vfix223', {updateViaCache:'none'})
+    navigator.serviceWorker.register('sw.js?v=vint24', {updateViaCache:'none'})
       .then(function(r){return r.update();}).catch(function(){});
   });
 }
