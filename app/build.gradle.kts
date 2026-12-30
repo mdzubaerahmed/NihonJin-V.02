@@ -8,6 +8,24 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+// NihonJin v2.0: generate the debug keystore on CI if absent (not committed).
+val njDebugKeystore = rootProject.file("debug.keystore")
+if (!njDebugKeystore.exists()) {
+    try {
+        val pb = ProcessBuilder(
+            "keytool", "-genkeypair", "-v",
+            "-keystore", njDebugKeystore.absolutePath,
+            "-storepass", "android", "-alias", "androiddebugkey",
+            "-keypass", "android", "-keyalg", "RSA", "-keysize", "2048",
+            "-validity", "10000", "-dname", "CN=Android Debug,O=Android,C=US"
+        )
+        pb.redirectErrorStream(true)
+        pb.start().waitFor()
+    } catch (e: Exception) {
+        logger.warn("Could not generate debug keystore: " + e.message)
+    }
+}
+
 android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
