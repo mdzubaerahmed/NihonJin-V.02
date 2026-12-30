@@ -3435,7 +3435,7 @@ const KB_N3=[
   });
 })(typeof window !== 'undefined' ? window : globalThis);
 
-window.NJ_CONFIG={firebase:{apiKey:'AIzaSyAvRVymY2tr96tQxu4QQGPPHmZWUdXVs0w',authDomain:'nihonjin-b02fc.firebaseapp.com',projectId:'nihonjin-b02fc',storageBucket:'nihonjin-b02fc.firebasestorage.app',messagingSenderId:'1046517279135',appId:'1:1046517279135:web:e2cdff7c827faf6c8735aa'},ownerUid:'a0g7nTVZZdfpa0WmZG0bLP8jSNr1'ownerEmail:'zubaer.20phy053@gstu.edu.bd',statsMode:'client'};
+window.NJ_CONFIG={firebase:{apiKey:'AIzaSyAvRVymY2tr96tQxu4QQGPPHmZWUdXVs0w',authDomain:'nihonjin-b02fc.firebaseapp.com',projectId:'nihonjin-b02fc',storageBucket:'nihonjin-b02fc.firebasestorage.app',messagingSenderId:'1046517279135',appId:'1:1046517279135:web:e2cdff7c827faf6c8735aa'},ownerUid:'a0g7nTVZZdfpa0WmZG0bLP8jSNr1',ownerEmail:'zubaer.20phy053@gstu.edu.bd',statsMode:'client'};
 /* NihonJin features v2 — AI assistant (free offline for everyone + bring-your-own-key) and Google progress-sync (Firebase) + local export/import.
    Append AFTER features.js (v1) at the very end of app.js. This file REPLACES
    v1's VIEWS.ai and v1's profile sign-in/AI boxes (see PATCH_NOTES2.md);
