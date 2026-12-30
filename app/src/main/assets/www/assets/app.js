@@ -6983,7 +6983,7 @@ function introFlow() {
   bindSkip();
 
   const v = document.getElementById('introVid');
-  const vidReady = () => { v.classList.add('nj-vid-ready'); dropBoot(); };
+  const vidReady = () => { if (v.classList.contains('nj-vid-ready')) return; v.classList.add('nj-vid-ready'); setTimeout(dropBoot, 380); };
   v.addEventListener('loadeddata', vidReady);
   v.addEventListener('canplay', vidReady);
   v.addEventListener('click', toWelcome);

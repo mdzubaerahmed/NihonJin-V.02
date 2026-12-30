@@ -1,5 +1,5 @@
 /* NihonJin phase-2 service worker — workstream I replacement template.
- * Drop-in replacement for packaging/sw.js: same vint24 /
+ * Drop-in replacement for packaging/sw.js: same vint241 /
  * ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "data/index.json"] placeholders, so build_phase2.py stamps it unchanged.
  *
  * Changes vs packaging template (offline dictionary guarantee):
@@ -30,13 +30,13 @@
  * remain versioned per deploy and old ones are purged.
  */
 'use strict';
-var VERSION = 'vint24';
+var VERSION = 'vint241';
 var SHELL_CACHE = 'nj-shell-' + VERSION;
 var RUNTIME_CACHE = 'nj-runtime-' + VERSION;
 var DICT_CACHE = 'nj-dict-v1';
 var KEEP_CACHES = [SHELL_CACHE, RUNTIME_CACHE, DICT_CACHE,
   'transformers-cache', 'nihonjin-offline-mt-v1'];
-var PRECACHE = ["./?v=vint24", "index.html?v=vint24", "manifest.webmanifest", "assets/app.css?v=vint24", "assets/loader.js?v=vint24", "assets/app.js?v=vint24", "data/index.json?v=vint24", "img/intro-poster.webp", "intro.mp4"];
+var PRECACHE = ["./?v=vint241", "index.html?v=vint241", "manifest.webmanifest", "assets/app.css?v=vint241", "assets/loader.js?v=vint241", "assets/app.js?v=vint241", "data/index.json?v=vint241", "img/intro-poster.webp", "intro.mp4"];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(

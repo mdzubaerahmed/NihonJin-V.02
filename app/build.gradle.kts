@@ -34,7 +34,7 @@ android {
     applicationId = "com.aistudio.nihonjin.kqzmxp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 6
+    versionCode = 7
     versionName = "2.4"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

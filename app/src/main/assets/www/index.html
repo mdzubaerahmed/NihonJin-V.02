@@ -16,10 +16,10 @@
 <link rel="preload" as="image" href="img/intro-poster.webp" fetchpriority="high">
 <link rel="preload" as="video" href="intro.mp4" type="video/mp4">
 <style>html,body{background:#f1f1f1}#introBoot{position:fixed;inset:0;z-index:899;background:#f1f1f1;margin:0}#introBoot img{width:100%;height:100dvh;object-fit:contain;display:block}</style>
-<link rel="stylesheet" href="assets/app.css?v=vint24">
-<script>window.NJ_VERSION="vint24";</script>
-<script defer src="assets/loader.js?v=vint24"></script>
-<script defer src="assets/app.js?v=vint24"></script>
+<link rel="stylesheet" href="assets/app.css?v=vint241">
+<script>window.NJ_VERSION="vint241";</script>
+<script defer src="assets/loader.js?v=vint241"></script>
+<script defer src="assets/app.js?v=vint241"></script>
 </head>
 <body>
 <div id="introBoot" aria-hidden="true"><img src="img/intro-poster.webp" alt=""></div>
@@ -34,7 +34,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   var njReloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){if(!njReloaded){njReloaded=true;location.reload();}});
   addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=vint24', {updateViaCache:'none'})
+    navigator.serviceWorker.register('sw.js?v=vint241', {updateViaCache:'none'})
       .then(function(r){return r.update();}).catch(function(){});
   });
 }
