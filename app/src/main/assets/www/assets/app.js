@@ -11938,3 +11938,62 @@ new MutationObserver(function(){
   view.appendChild(card);
 }).observe(document.body,{childList:true,subtree:true});
 })();
+
+/* ===== Vocabulary categories segment (inside শব্দভাণ্ডার) =====
+   Category/class-wise memorisation: per-category word list + group quiz,
+   respecting the global level. Lesson related-words flow unchanged. */
+(function(){
+  function gl(){ try{ var v=localStorage.getItem('nj-global-level'); return ['N5','N4','N3','N2','N1'].indexOf(v)>=0?v:'ALL'; }catch(e){ return 'ALL'; } }
+  VIEWS.vocabcat=function(){
+    var en=(typeof LANG!=='undefined'&&LANG==='en');
+    var g=gl();
+    if(g!=='ALL'){ go('serial_lv',{lv:g}); return; }
+    var view=document.getElementById('view');
+    view.innerHTML=head(en?'Words by Category':'ক্যাটাগরি অনুযায়ী শব্দ')
+      +'<div class="glass"><p class="sub">'+(en?'Memorise words category by category (family, food, travel, weather…), then practise each category with its own quiz. Choose a level:':'একই ক্যাটাগরির শব্দ একসাথে মুখস্থ করুন (পরিবার, খাবার, যাতায়াত, আবহাওয়া…), তারপর প্রতি ক্যাটাগরির আলাদা কুইজে অনুশীলন করুন। লেভেল বাছুন:')+'</p>'
+      +'<div class="row">'+['N5','N4','N3','N2','N1'].map(function(l){return '<button class="btn3d" data-vc="'+l+'">'+l+'</button>';}).join('')+'</div></div>';
+    bindBack();
+    view.querySelectorAll('[data-vc]').forEach(function(b){ b.onclick=function(){ go('serial_lv',{lv:b.dataset.vc}); }; });
+  };
+  /* category list: add direct quiz button beside each category */
+  if(VIEWS.serial_lv){ var _slv=VIEWS.serial_lv; VIEWS.serial_lv=function(a){
+    _slv(a);
+    var en=(typeof LANG!=='undefined'&&LANG==='en');
+    document.querySelectorAll('[data-sg]').forEach(function(b){
+      if(b.parentNode.querySelector('[data-sgq]'))return;
+      var q=document.createElement('button'); q.className='btn3d'; q.setAttribute('data-sgq',b.getAttribute('data-sg'));
+      q.textContent=en?'Category quiz':'ক্যাটাগরি কুইজ';
+      q.onclick=function(){ var p=q.getAttribute('data-sgq').split('|'); go('serial_quiz',{lv:p[0],cat:p[1]}); };
+      b.parentNode.appendChild(q);
+    });
+  }; }
+  /* Vocabulary: add categories segment card after serial card */
+  if(VIEWS.wordlist){ var _wl2=VIEWS.wordlist; VIEWS.wordlist=function(a){
+    _wl2(a);
+    var view=document.getElementById('view'); if(!view||document.getElementById('nj-nested-vocabcat'))return;
+    var en=(typeof LANG!=='undefined'&&LANG==='en');
+    var card=document.createElement('div'); card.className='glass'; card.id='nj-nested-vocabcat';
+    card.innerHTML='<h3>'+(en?'🗂️ Words by Category':'🗂️ ক্যাটাগরি অনুযায়ী শব্দ')+'</h3>'
+      +'<p class="sub">'+(en?'Same-category words together for memorising, with a quiz for every category.':'একই ক্যাটাগরির শব্দ একসাথে মুখস্থ করার জন্য, প্রতি ক্যাটাগরিতে আলাদা কুইজসহ।')+'</p>'
+      +'<button class="btn3d" id="nj-vocabcat-open">'+(en?'Open Categories':'ক্যাটাগরি খুলুন')+'</button>';
+    var serial=document.getElementById('nj-nested-serial');
+    if(serial&&serial.parentNode) serial.parentNode.insertBefore(card,serial.nextSibling);
+    else view.appendChild(card);
+    document.getElementById('nj-vocabcat-open').onclick=function(){ go('vocabcat',{}); };
+  }; }
+})();
+/* Vocabulary categories card also on level word-list page (global-level redirect) */
+(function(){
+  if(!VIEWS.wordlistlv)return; var _wlv=VIEWS.wordlistlv;
+  VIEWS.wordlistlv=function(a){ _wlv(a);
+    var view=document.getElementById('view'); if(!view||document.getElementById('nj-nested-vocabcat'))return;
+    var en=(typeof LANG!=='undefined'&&LANG==='en');
+    var card=document.createElement('div'); card.className='glass'; card.id='nj-nested-vocabcat';
+    card.innerHTML='<h3>'+(en?'🗂️ Words by Category':'🗂️ ক্যাটাগরি অনুযায়ী শব্দ')+'</h3>'
+      +'<p class="sub">'+(en?'Same-category words together for memorising, with a quiz for every category.':'একই ক্যাটাগরির শব্দ একসাথে মুখস্থ করার জন্য, প্রতি ক্যাটাগরিতে আলাদা কুইজসহ।')+'</p>'
+      +'<button class="btn3d" id="nj-vocabcat-open">'+(en?'Open Categories':'ক্যাটাগরি খুলুন')+'</button>';
+    var first=view.querySelector('.glass');
+    if(first&&first.parentNode) first.parentNode.insertBefore(card,first); else view.appendChild(card);
+    document.getElementById('nj-vocabcat-open').onclick=function(){ go('vocabcat',{}); };
+  };
+})();

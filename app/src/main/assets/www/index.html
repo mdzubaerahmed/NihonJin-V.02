@@ -13,10 +13,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="assets/app.css?v=v21b285baae">
-<script>window.NJ_VERSION="v21b285baae";</script>
-<script defer src="assets/loader.js?v=v21b285baae"></script>
-<script defer src="assets/app.js?v=v21b285baae"></script>
+<link rel="stylesheet" href="assets/app.css?v=v21935ffba9">
+<script>window.NJ_VERSION="v21935ffba9";</script>
+<script defer src="assets/loader.js?v=v21935ffba9"></script>
+<script defer src="assets/app.js?v=v21935ffba9"></script>
 </head>
 <body>
 <div id="bgimg"></div><div id="ovl"></div><div id="petals"></div>
@@ -29,7 +29,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   var njReloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){if(!njReloaded){njReloaded=true;location.reload();}});
   addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=v21b285baae', {updateViaCache:'none'})
+    navigator.serviceWorker.register('sw.js?v=v21935ffba9', {updateViaCache:'none'})
       .then(function(r){return r.update();}).catch(function(){});
   });
 }
