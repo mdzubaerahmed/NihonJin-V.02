@@ -8,7 +8,7 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
-// NihonJin v2.0: generate the debug keystore on CI if absent (not committed).
+// NihonJin v2.1: generate the debug keystore on CI if absent (not committed).
 val njDebugKeystore = rootProject.file("debug.keystore")
 if (!njDebugKeystore.exists()) {
     try {
@@ -34,8 +34,8 @@ android {
     applicationId = "com.aistudio.nihonjin.kqzmxp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
-    versionName = "2.0"
+    versionCode = 3
+    versionName = "2.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

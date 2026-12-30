@@ -1,11 +1,11 @@
 /* NihonJin phase-2 service worker — workstream I replacement template.
- * Drop-in replacement for packaging/sw.js: same vuid87d907d27 /
+ * Drop-in replacement for packaging/sw.js: same vopn69c5472fb6 /
  * ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "data/index.json"] placeholders, so build_phase2.py stamps it unchanged.
  *
  * Changes vs packaging template (offline dictionary guarantee):
  *  1. Dictionary chunks (data/dict-N*.json) get their OWN cache
  *     'nj-dict-v1' — NOT versioned with the app — and activate() no longer
- *     deletes it. Previously dict chunks livuid87d907d27 in nj-runtime-<version>,
+ *     deletes it. Previously dict chunks lived in nj-runtime-<version>,
  *     which activate() purged on every deploy, silently losing the offline
  *     dictionary until the user re-downloaded it online.
  *  2. Dict route is cache-first (exact ?v= URL), then network+store, then
@@ -30,18 +30,18 @@
  * remain versioned per deploy and old ones are purged.
  */
 'use strict';
-var VERSION = 'vuid87d907d27';
+var VERSION = 'vopn69c5472fb6';
 var SHELL_CACHE = 'nj-shell-' + VERSION;
 var RUNTIME_CACHE = 'nj-runtime-' + VERSION;
 var DICT_CACHE = 'nj-dict-v1';
 var KEEP_CACHES = [SHELL_CACHE, RUNTIME_CACHE, DICT_CACHE,
   'transformers-cache', 'nihonjin-offline-mt-v1'];
-var PRECACHE = ["./", "index.html", "manifest.webmanifest", "assets/app.css", "assets/loader.js", "assets/app.js", "data/index.json"];
+var PRECACHE = ["./?v=vopn69c5472fb6", "index.html?v=vopn69c5472fb6", "manifest.webmanifest", "assets/app.css?v=vopn69c5472fb6", "assets/loader.js?v=vopn69c5472fb6", "assets/app.js?v=vopn69c5472fb6", "data/index.json?v=vopn69c5472fb6"];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(SHELL_CACHE)
-      .then(function (c) { return c.addAll(PRECACHE); })
+      .then(function (c) { return Promise.all(PRECACHE.map(function(u){return fetch(new Request(u,{cache:'reload'})).then(function(r){if(!r.ok)throw new Error(u);return c.put(u,r);});})); })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -84,7 +84,7 @@ self.addEventListener('fetch', function (e) {
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).catch(function () {
+      fetch(new Request(req,{cache:'no-cache'})).catch(function () {
         return caches.match('index.html', { ignoreSearch: true });
       })
     );
@@ -113,12 +113,16 @@ self.addEventListener('fetch', function (e) {
   }
 
   if (isShell(url)) {
+    /* Network-first: a new deploy must never be masked by the old shell
+       cache. Cache is only the offline fallback. */
     e.respondWith(
-      caches.match(req, { ignoreSearch: true }).then(function (hit) {
-        return hit || fetch(req).then(function (res) {
-          var copy = res.clone();
-          caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); });
-          return res;
+      fetch(new Request(req, { cache: 'no-cache' })).then(function (res) {
+        if (res.ok) { var copy = res.clone();
+          caches.open(SHELL_CACHE).then(function (c) { c.put(req, copy); }); }
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (hit) {
+          return hit || caches.match(req, { ignoreSearch: true });
         });
       })
     );
